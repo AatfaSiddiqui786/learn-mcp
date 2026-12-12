@@ -139,13 +139,17 @@ async function ensureBusinessDb(url: string, orgId: string): Promise<void> {
 	}
 }
 
+let cachedAuth: ReturnType<typeof createAuth> | undefined;
+
 // Everything below runs on EVERY request; nothing about a caller lives in module scope.
 export default {
 	async fetch(request: Request, _env: unknown, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
 		const e = env as unknown as { DB: D1Database; BETTER_AUTH_SECRET: string; BASE_URL: string; DATABASE_URL: string };
 		await ensureSchema(e.DB);
-		const auth = createAuth(e);
+		// Building Better Auth costs several ms of CPU (the free plan allows 10 ms), so build it once per
+		// Worker instance. It holds no caller data: every request still carries its own token.
+		const auth = (cachedAuth ??= createAuth(e));
 
 		// Sign-in and consent pages (opened in the browser during the connect flow).
 		if (request.method === "GET" && url.pathname === "/sign-in") return signInPage();
