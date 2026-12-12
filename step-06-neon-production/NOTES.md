@@ -1,4 +1,35 @@
-https://learn-mcp-step-05.aatfasiddiqui.workers.dev/mcp
+https://learn-mcp-step-06.aatfasiddiqui.workers.dev/mcp
+(live once the Worker is created in the Cloudflare dashboard and connected to this repo — see "Step 6: still to do" below)
+
+# Step 6: Neon in production (Hyperdrive + forced row-level security)
+
+## What's new since step 5
+- **Hyperdrive**: `cloudflare.config.ts` declares a `HYPERDRIVE` binding. It needs a Hyperdrive
+  config created in the Cloudflare dashboard (paste the Neon connection string there), with
+  query caching turned OFF since every request must see the other tenant's latest rows too.
+- **Forced row-level security** (db/migrations/0006_row_level_security.sql): every business table
+  (categories, customers, products, orders, order_items) has `FORCE ROW LEVEL SECURITY`, so even a
+  bug in a query can never return another company's rows — the database enforces it, not the
+  application. The company for the current statement comes from one session setting,
+  `app.org_id`, set with `set_config(..., true)` at the start of every transaction
+  (see `forTenant()` in src/db.ts) so it can never leak into another request's connection.
+- **Three new tools** (src/business.ts, registered in src/index.ts):
+  - `list_orders`: paginated (cursor-based), optional customer filter.
+  - `get_sales_summary`: totals grouped by month, product or customer.
+  - `create_order`: validated and transactional — one order plus its line items, or nothing.
+- **order_counters** table + `next_order_id()` function: every company gets its own order-number
+  sequence, so `create_order` never has to guess an id.
+
+## Step 6: still to do (needs the account owner)
+1. Create a Hyperdrive config in the Cloudflare dashboard (Workers & Pages → Hyperdrive), pasting
+   the Neon connection string, and give me the config id to put in `cloudflare.config.ts`.
+2. Create the Worker `learn-mcp-step-06` in the Cloudflare dashboard and connect it to this
+   GitHub repo (same way `learn-mcp-step-05` was connected), so pushes build and deploy it.
+3. Once deployed: run the real-database tests (`npm run test:db`, needs `TEST_DATABASE_URL`) to
+   check the tenant-isolation "data matrix" (a query missing its WHERE, a policy without
+   WITH CHECK, a query that bypasses the tenant helper — all three must still fail closed).
+
+---
 
 # Step 5: Relational databases and normal forms with Neon
 
