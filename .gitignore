@@ -1,10 +1,23 @@
+# Dependencies and build output
 node_modules/
 dist/
+coverage/
+*.log
+
+# Cloudflare CLI (cf) build output and generated types, and local runtime state
 .cloudflare/
 .wrangler/
-.dev.vars*
+
+# Secrets: never commit these (your fork is public)
+.dev.vars
+.dev.vars.*
 !.dev.vars.example
-.env*
+.env
+.env.*
 !.env.example
-*.log
+
+# OS and editor clutter
 .DS_Store
+
+# Hyperdrive request with a database password (docs/cloudflare-cli-with-your-agent.md)
+hyperdrive.json
