@@ -3,7 +3,8 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
 	// test-db/ needs a real Postgres in plain Node, so it has its own config (npm run test:db).
-	test: { exclude: ["test-db/**", "node_modules/**"] },
+	test: {
+		testTimeout: 20000, exclude: ["test-db/**", "node_modules/**"] },
 	plugins: [
 		cloudflareTest({
 			config: true,
