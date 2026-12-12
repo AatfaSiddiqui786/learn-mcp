@@ -139,28 +139,15 @@ async function ensureBusinessDb(url: string, orgId: string): Promise<void> {
 	}
 }
 
-let cachedAuth: ReturnType<typeof createAuth> | undefined;
-
 // Everything below runs on EVERY request; nothing about a caller lives in module scope.
+// Better Auth is rebuilt fresh per request (never cached across requests): caching it caused
+// Workers to reject a promise settling after its original request had ended.
 export default {
 	async fetch(request: Request, _env: unknown, ctx: ExecutionContext): Promise<Response> {
-		try {
-			return await handle(request, ctx);
-		} catch (err) {
-			console.error("unhandled:", err);
-			return new Response("DIAG " + String((err as Error)?.stack ?? err).slice(0, 900), { status: 500 });
-		}
-	},
-} satisfies ExportedHandler;
-
-async function handle(request: Request, ctx: ExecutionContext): Promise<Response> {
-	{
 		const url = new URL(request.url);
 		const e = env as unknown as { DB: D1Database; BETTER_AUTH_SECRET: string; BASE_URL: string; DATABASE_URL: string };
 		await ensureSchema(e.DB);
-		// Building Better Auth costs several ms of CPU (the free plan allows 10 ms), so build it once per
-		// Worker instance. It holds no caller data: every request still carries its own token.
-		const auth = (cachedAuth ??= createAuth(e));
+		const auth = createAuth(e);
 
 		// Sign-in and consent pages (opened in the browser during the connect flow).
 		if (request.method === "GET" && url.pathname === "/sign-in") return signInPage();
@@ -199,5 +186,5 @@ async function handle(request: Request, ctx: ExecutionContext): Promise<Response
 			return guarded(request);
 		}
 		return new Response("learn-mcp step 05: MCP server is at /mcp\n", { status: 200 });
-	}
-}
+	},
+} satisfies ExportedHandler;
