@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars (it is git-ignored) and fill in real values. NEVER commit .dev.vars.
+BETTER_AUTH_SECRET=put-a-long-random-string-here
+# Neon connection string for the step-05 branch, from the Neon console. Never commit it.
+DATABASE_URL=postgres://USER:PASSWORD@HOST/DBNAME?sslmode=require
