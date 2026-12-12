@@ -1,0 +1,3 @@
+# Copy to .dev.vars (git-ignored) for local development. NEVER commit real secrets.
+# Generate a real value with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me-with-a-long-random-string
