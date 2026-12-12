@@ -1,0 +1,16 @@
+{
+	"compilerOptions": {
+		"target": "es2024",
+		"lib": ["es2024"],
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"types": ["@cloudflare/vitest-plugin/types", "node"],
+		"strict": true,
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"skipLibCheck": true
+	},
+	"include": ["src", "test", "test-db", "scripts", "vitest.db.config.ts", "cloudflare.config.ts", ".cloudflare/types"]
+}
