@@ -144,6 +144,17 @@ let cachedAuth: ReturnType<typeof createAuth> | undefined;
 // Everything below runs on EVERY request; nothing about a caller lives in module scope.
 export default {
 	async fetch(request: Request, _env: unknown, ctx: ExecutionContext): Promise<Response> {
+		try {
+			return await handle(request, ctx);
+		} catch (err) {
+			console.error("unhandled:", err);
+			return new Response("DIAG " + String((err as Error)?.stack ?? err).slice(0, 900), { status: 500 });
+		}
+	},
+} satisfies ExportedHandler;
+
+async function handle(request: Request, ctx: ExecutionContext): Promise<Response> {
+	{
 		const url = new URL(request.url);
 		const e = env as unknown as { DB: D1Database; BETTER_AUTH_SECRET: string; BASE_URL: string; DATABASE_URL: string };
 		await ensureSchema(e.DB);
@@ -188,5 +199,5 @@ export default {
 			return guarded(request);
 		}
 		return new Response("learn-mcp step 05: MCP server is at /mcp\n", { status: 200 });
-	},
-} satisfies ExportedHandler;
+	}
+}
